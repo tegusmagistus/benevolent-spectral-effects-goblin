@@ -76,8 +76,8 @@ function drawAnalogueSignal(owner,c,source,w,h,time,p,id){
    let y=v*rh+((horizontal||id==='analogueMeshOverlay')?(light-.15)*p.relief*rh*.075*shape:0);
    if(p.waveAmplitude){const wave=analogueWaveOffset(u,v,time,p);x+=wave[0]*rw;y+=wave[1]*rh;}
    if(coral){const wave=Math.sin(v*(80+p.frequency*240)+clock*3+light*9+seed*.01);x+=p.interference*rw*.045*wave*shape;}
-   const dissolved=(id==='analogueDissolve'||rose||neon)&&staticNoise<p.dissolve*(rose?.55+.45*u:.18+.82*u)*(1-continuity);
-   if(dissolved){const spread=(neon?.12:p.spread)*shape;x+=spread*rw*.34*Math.pow(staticNoise, .5)*( .6+.4*Math.sin(clock*.7+noise*6));y+=(noise-.5)*spread*rh*.14;}
+   const dissolved=(id==='analogueDissolve'||rose||neon||(p.signalBlack&&id==='analoguePhosphor'))&&staticNoise<p.dissolve*(rose?.55+.45*u:.18+.82*u)*(1-continuity);
+   if(dissolved){const spread=(neon&&!p.signalBlack?.12:p.spread)*shape;x+=spread*rw*.34*Math.pow(staticNoise, .5)*( .6+.4*Math.sin(clock*.7+noise*6));y+=(noise-.5)*spread*rh*.14;}
    const band=Math.min(7,Math.floor(Math.pow(value,.65)*8));
    const broken=(id==='analoguePhosphor'&&noise<p.jitter*.48*(1-continuity))||(coral&&noise<p.interference*.24*(1-continuity));
    if(broken){previous=null;continue;}
