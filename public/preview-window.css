@@ -315,4 +315,5 @@ body.pro-console #stageShell.preview-expanded {
     align-content: start;
   }
   body.pro-console #app .center { min-height: 400px !important; }
+  body.pro-console #app .pro-tabs { position: sticky; bottom: 0; z-index: 30; }
 }

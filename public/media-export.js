@@ -21,7 +21,7 @@ async function startRecord(){
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   job.finish=()=>{if(job.finished)return;job.finished=true;const blob=new Blob(chunks,{type:mime});cleanup();if(job.failure)notify(`Export failed: ${job.failure}`);else if(job.cancelled)notify('Export cancelled. No partial file was downloaded.');else if(blob.size){download(blob,`${safeName()}.${ext}`);notify(`${ext.toUpperCase()} exported with the audio mix.`);}else notify('Export failed: no frames were recorded.');};
   rec.onerror=e=>failRecording(e.error?.message||'The browser encoder failed. Try HD resolution or a full browser.');rec.onstop=job.finish;
-  rec.start(250);const playing=await togglePlay(true);if(!playing||job.failure){if(rec.state!=='inactive')failRecording(job.failure||'Source playback did not start.');return;}
+  rec.start(250);const playing=await togglePlay(true);if(job.finished||recording!==job)return;if(!playing||job.failure){if(rec.state!=='inactive')failRecording(job.failure||'Source playback did not start.');return;}
   button.disabled=false;button.textContent='■ Cancel export';button.classList.add('recording');notify(`Exporting ${ext.toUpperCase()} in real time. Keep this tab visible until it finishes.`);
  }catch(e){job.failure=e.message;if(job.rec&&job.rec.state!=='inactive'){job.rec.stop();}else{cleanup();notify(`Export failed: ${e.message}`);}}
 }
