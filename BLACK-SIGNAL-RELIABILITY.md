@@ -17,6 +17,7 @@ At full strength its background is pure black. Position and size the manual oval
 - Wait for a decoded frame on import and export; wait for seek completion/current frame before recording.
 - Issue play calls from the user's gesture and confirm their promises before advancing the timeline. Ignore stale play rejections after deliberate pause/session changes.
 - Name missing or undecodable sources and distinguish browser playback blocking.
+- Unmute source media after it is routed through the Web Audio gain node; the previous path left decoded video audio muted even when source sound was enabled. Verify exported samples contain audible signal, not just an audio stream.
 - Clear temporal history when seeking/exporting so an earlier editing state cannot contaminate the start.
 - Discard failed/cancelled exports, release streams, restore the export button, and allow retry.
 - Stop exports on rendering errors, graphics-context loss or a hidden tab; do not label those partial results as success.
