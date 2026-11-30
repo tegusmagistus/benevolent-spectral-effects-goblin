@@ -37,6 +37,7 @@ function analogueSamplingPlan(w,h,quality=1){
 }
 function analogueCrispSettings(fx={}){return {detail:2,clarity:.8,edgeDetail:.45,softness:.2,continuity:1,density:Math.max(150,Math.min(320,Number(fx.density)||90)),width:.65,glow:Math.min(Number(fx.glow)||0,.45)};}
 function drawAnalogueSignal(owner,c,source,w,h,time,p,id){
+ if(id==='analogueBlackSignal'){drawBlackSignal(owner,c,source,w,h,time,p);return;}
  if(id==='analogueOriginalWindow'){drawAnalogueWindow(owner,c,source,w,h,p);return;}
  if(id==='analogueCyberGlyphs'){drawAnalogueGlyphs(c,w,h,time,p);return;}
  const rose=id==='analogueRoseDust',neon=id==='analogueNeonVeil',coral=id==='analogueCoralWave';
@@ -97,7 +98,7 @@ function drawAnalogueSignal(owner,c,source,w,h,time,p,id){
  if(coral)strokes(p.secondaryHue,-p.interference*5*shape,.6);
  strokes(p.hue,0,1);
  if(p.echoCopies){const ec=buffers.echo??=makeCanvas();if(ec.width!==rw||ec.height!==rh){ec.width=rw;ec.height=rh;}const ex=ec.getContext('2d');ex.clearRect(0,0,rw,rh);const angle=(p.waveDirection||0)*Math.PI/180;for(let i=Math.round(p.echoCopies);i>0;i--){ex.globalAlpha=Math.pow(p.echoDecay,i);ex.drawImage(ink,Math.cos(angle)*i*p.echoSpacing*rw*.09,Math.sin(angle)*i*p.echoSpacing*rh*.09);}ex.globalAlpha=1;ic.drawImage(ec,0,0);}
- c.fillStyle=(p.saturation??1)===0?'#020202':'#010207';c.fillRect(0,0,w,h);if(p.backgroundMix){c.save();c.globalAlpha=p.backgroundMix;c.drawImage(source,0,0,w,h);c.restore();}c.save();c.globalCompositeOperation='screen';
+ c.fillStyle=p.signalBlack?'#000':(p.saturation??1)===0?'#020202':'#010207';c.fillRect(0,0,w,h);if(p.backgroundMix){c.save();c.globalAlpha=p.backgroundMix;c.drawImage(source,0,0,w,h);c.restore();}c.save();c.globalCompositeOperation='screen';
  const softness=.1+.9*(p.softness??1);
  if(p.glow>0){c.globalAlpha=Math.min(1,p.glow*.7);c.filter=`blur(${Math.max(1,w/rw*7*p.glow*softness)}px)`;c.drawImage(glowInk,0,0,w,h);c.globalAlpha=Math.min(1,p.glow);c.filter=`blur(${Math.max(.5,w/rw*2*p.glow*softness)}px)`;c.drawImage(glowInk,0,0,w,h);}
  c.filter='none';c.globalAlpha=1;c.drawImage(ink,0,0,w,h);c.restore();

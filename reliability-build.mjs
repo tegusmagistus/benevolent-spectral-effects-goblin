@@ -1,0 +1,13 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+let h=readFileSync('public/index.html','utf8');
+function region(name,a,b,file){const start=`/* ${name}_START */`,end=`/* ${name}_END */`;let i=h.indexOf(start),j;if(i>=0){j=h.indexOf(end,i)+end.length;if(j<end.length)throw Error('Unclosed '+name);}else{i=h.indexOf(a);j=h.indexOf(b,i);if(i<0||j<0)throw Error('Missing '+name);}h=h.slice(0,i)+start+'\n'+readFileSync(file,'utf8')+'\n'+end+'\n'+h.slice(j);}
+region('MEDIA_PLAYBACK','function playMedia()','function download(','public/media-playback.js');
+region('MEDIA_EXPORT','async function settleVideoSeek(','function updateMeter(','public/media-export.js');
+function patch(a,b){if(h.includes(b))return;if(h.split(a).length!==2)throw Error('Reliability anchor: '+a.slice(0,80));h=h.replace(a,()=>b);}
+h=h.replace("await waitForVideoData(element,{label:layer.name});\n   if(!element.videoWidth", "if(!element.videoWidth");
+patch("if(!element.videoWidth||!element.videoHeight", "if(element.readyState<2)element.play().catch(()=>{});await waitForVideoData(element,{label:layer.name});element.pause();\n   if(!element.videoWidth||!element.videoHeight");
+patch("state.time=(clock&&!clock.paused&&!clock.ended)?clock.currentTime:state.time+dt", "state.time=clock&&!clock.ended?(clock.paused||clock.readyState<2?state.time:clock.currentTime):state.time+dt");
+patch("try{render(state.time,bands);}catch(e){console.error(e);$('renderStatus').textContent=`Render error: ${e.message}`;}", "try{render(state.time,bands);lastRenderFailure='';}catch(e){if(lastRenderFailure!==e.message){console.error(e);lastRenderFailure=e.message;notify(`Processing stopped: ${e.message}. Reduce quality or disable the last effect.`);}if(recording)failRecording(e.message);else if(state.playing)togglePlay(false);$('renderStatus').textContent=`Render error: ${e.message}`;}");
+const mark='/* MEDIA_VISIBILITY */';if(!h.includes(mark)){const p=h.indexOf('</script>',h.indexOf('<script type="module">'));h=h.slice(0,p)+`\n${mark}\ndocument.addEventListener('visibilitychange',()=>{if(document.hidden&&recording)failRecording('The tab was hidden. Keep Goblin visible while exporting.');});\nfor(const canvas of [stage,pipeline.renderer.canvas])canvas.addEventListener('webglcontextlost',()=>{if(recording)failRecording('Graphics context was lost. Reload and restore your session, then use a lower resolution.');else{togglePlay(false);notify('Graphics context was lost. Reload and restore your session, then use a lower resolution.');}});\n`+h.slice(p);}
+for(const m of h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
+writeFileSync('public/index.html',h);console.log('Media readiness, playback and export failure handling installed.');

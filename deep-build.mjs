@@ -26,3 +26,4 @@ await import('./vertigo-build.mjs');
 await import('./session-build.mjs');
 
 await import('./analogue-build.mjs');
+await import('./reliability-build.mjs');

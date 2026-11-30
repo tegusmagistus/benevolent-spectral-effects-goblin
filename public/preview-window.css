@@ -305,3 +305,14 @@ body.pro-console #stageShell.preview-expanded {
   body.pro-console.bseg-009 #categoryBar { display: flex !important; }
   body.pro-console.bseg-009 .mobile-filters-closed #categoryBar { display: none !important; }
 }
+
+/* Short in-app browser viewports must scroll instead of crushing portrait video. */
+@media (max-width: 1000px) and (orientation: portrait) {
+  body.pro-console #app .workspace {
+    grid-template-rows: minmax(400px, 1fr) clamp(200px, 26dvh, 220px) 44px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    align-content: start;
+  }
+  body.pro-console #app .center { min-height: 400px !important; }
+}
