@@ -27,6 +27,19 @@ MediaRecorder remains a real-time exporter: output container depends on supporte
 
 Browser behaviour references: [play promises](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/play), [readyState](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/readyState), [seeked](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/seeked_event).
 
+## Using Black Signal
+
+1. Import footage, search `Black Signal`, and add it to the selected layer or master output.
+2. Keep Strength at 100% for pure black behind the signal. Choose Rose dust, Neon violet or Icy RGB in Signal look.
+3. Set Wave travel angle to 0° for horizontal travel or 90° for vertical travel. Negative Wave travel speed reverses it; Signal speed 0 freezes all signal animation.
+4. Adjust Subject centre X/Y and area width/height to exclude distracting background. Increase Shadow cutoff only as far as facial details survive.
+5. Use Saturation 0 for monochrome. Shape clarity, Fine edge definition, Detail quality and restrained Glow preserve detail. Draft reduces processing cost on phones.
+6. Keep the tab visible during export. Cancel export discards the partial result; source sound still follows the existing Sound on/off control.
+
 ## Verification
 
 Build: `node prepare-site.mjs`; repeat to check idempotence. `node tests/verify-reliability.cjs` tests all controls, three palettes, black output, deterministic animation/freeze, monochrome, save/reset, short-phone layouts, rejected and interrupted playback, delayed decoder readiness, audio export, encoder failure, cancellation and retry. Existing analogue/motion/session/preview/mobile/vertigo/depth suites remain in CI. See the release commit and CI for actual outcomes; pending tests are not completed verification.
+
+### Verified release
+
+Implemented and tested in [CI run 46412403499](https://github.com/tegusmagistus/benevolent-spectral-effects-goblin/actions/runs/46412403499), code commit `1f4c1b77d70fde9dd00423c19bec8b9a5bb2d695`: production build, Black Signal and media recovery, existing analogue/motion controls, session recovery, preview resizing/floating, mobile effects, vertigo, WebGL shaders, temporal memory, stacking and exports all passed. The release adds this guide without changing the tested runtime code. Hardware Android in-app browser and Safari remain unverified.
