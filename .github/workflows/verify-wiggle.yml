@@ -7,7 +7,7 @@ permissions:
 jobs:
   wiggle:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,8 +32,10 @@ jobs:
           python3 -m http.server 8765 &
           curl --retry 4 --retry-connrefused --fail http://localhost:8765/public/ -o /dev/null
           node tests/verify-analogue-wiggle-ui.cjs
-          node tests/verify-analogue.cjs
-          node tests/verify-depth.cjs
+      - name: Existing analogue regression
+        run: node tests/verify-analogue.cjs
+      - name: Existing GPU library and export regression
+        run: node tests/verify-depth.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

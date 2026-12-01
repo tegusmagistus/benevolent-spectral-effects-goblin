@@ -1,6 +1,6 @@
 # Distortion Wiggle
 
-Adds **ANALOGUE / DISTORTION WIGGLE** (`distortionWiggle`) as an independent processor. Search “distortion wiggle”, “aura” or “analogue”. Existing effects and saved IDs/defaults are not replaced.
+Adds **ANALOGUE / DISTORTION WIGGLE** (`distortionWiggle`) as an independent processor. Search “distortion wiggle” or “analogue”. Existing effects and saved IDs/defaults are not replaced.
 
 ## Reference and behaviour
 
