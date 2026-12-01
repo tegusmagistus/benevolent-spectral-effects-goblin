@@ -3,7 +3,7 @@ const out='depth-results';fs.mkdirSync(out,{recursive:true});
 const report={status:'RUNNING',checks:[],errors:[]};
 const ctx={RITUAL_DEFS:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/analogue-signals.js','utf8'),ctx);
 const ids=Object.keys(ctx.RITUAL_DEFS),specs=JSON.parse(JSON.stringify(ctx.RITUAL_DEFS));
-vm.runInContext(fs.readFileSync('public/analogue-motion.js','utf8'),ctx);vm.runInContext(fs.readFileSync('public/analogue-black-signal.js','utf8'),ctx);vm.runInContext(fs.readFileSync('public/analogue-classic.js','utf8'),ctx);const totalIds=Object.keys(ctx.RITUAL_DEFS).length;
+vm.runInContext(fs.readFileSync('public/analogue-motion.js','utf8'),ctx);vm.runInContext(fs.readFileSync('public/analogue-black-signal.js','utf8'),ctx);vm.runInContext(fs.readFileSync('public/analogue-classic.js','utf8'),ctx);vm.runInContext(fs.readFileSync('public/analogue-wiggle.js','utf8'),ctx);const totalIds=Object.keys(ctx.RITUAL_DEFS).length;
 assert.equal(ctx.analogueHash(3,8,73),ctx.analogueHash(3,8,73));assert.notEqual(ctx.analogueHash(3,8,73),ctx.analogueHash(3,8,74));
 for(const [w,h] of [[1920,1080],[1080,1920],[4096,4096]])for(const q of [1,2,3]){const p=ctx.analogueSamplingPlan(w,h,q);assert(Math.max(...p.sample)<=[384,768,1536][q-1]);assert(Math.max(...p.ink)<=[960,1440,1920][q-1]);assert(Math.abs(p.ink[0]/p.ink[1]-w/h)<.01);assert.equal(p.steps,[192,384,768][q-1]);}
 assert.equal(ctx.analogueSamplingPlan(4000,2000).steps,192);assert.equal(ctx.analogueCrispSettings({density:320,glow:0}).density,320);assert.equal(ctx.analogueCrispSettings({glow:0}).glow,0);

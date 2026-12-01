@@ -3,7 +3,7 @@ const file='public/index.html';let h=readFileSync(file,'utf8');
 const start='/* ANALOGUE_SIGNALS_START */',end='/* ANALOGUE_SIGNALS_END */';
 if(h.includes(start)){const a=h.indexOf(start),b=h.indexOf(end,a);if(b<0)throw Error('Unclosed analogue module');h=h.slice(0,a)+h.slice(b+end.length);}
 function patch(a,b){if(h.includes(b))return;if(a==='<div class="ritual-mini"><div class="ritual-caption">'&&h.includes('data-analogue-crisp>Crisp detail'))return;if(h.split(a).length!==2)throw Error('Analogue anchor missing or duplicated: '+a.slice(0,90));h=h.replace(a,()=>b);}
-patch('function ritualSettings(',start+'\n'+readFileSync('public/analogue-signals.js','utf8')+'\n'+readFileSync('public/analogue-motion.js','utf8')+'\n'+readFileSync('public/analogue-black-signal.js','utf8')+'\n'+readFileSync('public/analogue-classic.js','utf8')+'\n'+end+'\nfunction ritualSettings(');
+patch('function ritualSettings(',start+'\n'+readFileSync('public/analogue-signals.js','utf8')+'\n'+readFileSync('public/analogue-motion.js','utf8')+'\n'+readFileSync('public/analogue-black-signal.js','utf8')+'\n'+readFileSync('public/analogue-classic.js','utf8')+'\n'+readFileSync('public/analogue-wiggle.js','utf8')+'\n'+end+'\nfunction ritualSettings(');
 patch("category:'Tibetan-inspired',desc:d.subtitle","category:d.category||'Tibetan-inspired',desc:d.subtitle");
 patch("const CATEGORIES = ['All',","const CATEGORIES = ['All','Analogue',");
 patch('`${e.name} ${e.desc}`.toLowerCase()',"`${e.name} ${e.desc} ${e.category==='Analogue'?'analog analoge analogue crt phosphor oscilloscope':''}`.toLowerCase()");
@@ -16,8 +16,9 @@ const dispatch="if(ANALOGUE_IDS.includes(fx.id)){drawAnalogueSignal(this,c,sourc
 patch("if(fx.id==='vertigoflow'){",dispatch+"\n if(fx.id==='vertigoflow'){");
 patch("def.controls.map(([key,label,min,max,step,v])=>rangeControl(label,key,fx[key]??v,min,max,step,'',false,'effect')).join('')", "def.controls.map(c=>def.category==='Analogue'?analogueParameterControl(fx,c):rangeControl(c[1],c[0],fx[c[0]]??c[5],c[2],c[3],c[4],'',false,'effect')).join('')");
 patch("this.ritualProcessor??=new RitualProcessor();this.ritualBridge", "this.ritualProcessor??=new RitualProcessor();this.ritualProcessor.originalSource=source;this.ritualBridge");
-h=h.replace("def.category==='Analogue'?'<button", "def.category==='Analogue'&&!['analogueOriginalWindow','analogueCyberGlyphs','analoguePinkSquiggles'].includes(fx.id)?'<button");
-h=h.replace("['analogueOriginalWindow','analogueCyberGlyphs'].includes(fx.id)", "['analogueOriginalWindow','analogueCyberGlyphs','analoguePinkSquiggles'].includes(fx.id)");
+h=h.replace("def.category==='Analogue'?'<button", "def.category==='Analogue'&&!['analogueOriginalWindow','analogueCyberGlyphs','analoguePinkSquiggles','distortionWiggle'].includes(fx.id)?'<button");
+h=h.replace("['analogueOriginalWindow','analogueCyberGlyphs'].includes(fx.id)", "['analogueOriginalWindow','analogueCyberGlyphs','analoguePinkSquiggles','distortionWiggle'].includes(fx.id)");
+h=h.replace("['analogueOriginalWindow','analogueCyberGlyphs','analoguePinkSquiggles'].includes(fx.id)", "['analogueOriginalWindow','analogueCyberGlyphs','analoguePinkSquiggles','distortionWiggle'].includes(fx.id)");
 const uiStart='/* ANALOGUE_MOTION_UI_START */',uiEnd='/* ANALOGUE_MOTION_UI_END */';
 if(h.includes(uiStart)){const a=h.indexOf(uiStart),b=h.indexOf(uiEnd,a);if(b<0)throw Error('Unclosed motion UI');h=h.slice(0,a)+h.slice(b+uiEnd.length);}
 const moduleEnd=h.indexOf('</script>',h.indexOf('<script type="module">'));

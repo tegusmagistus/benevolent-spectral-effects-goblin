@@ -37,6 +37,7 @@ function analogueSamplingPlan(w,h,quality=1){
 }
 function analogueCrispSettings(fx={}){return {detail:2,clarity:.8,edgeDetail:.45,softness:.2,continuity:1,density:Math.max(150,Math.min(320,Number(fx.density)||90)),width:.65,glow:Math.min(Number(fx.glow)||0,.45)};}
 function drawAnalogueSignal(owner,c,source,w,h,time,p,id){
+ if(id==='distortionWiggle'){drawDistortionWiggle(owner,c,source,w,h,time,p);return;}
  if(id==='analoguePinkSquiggles'){drawPinkSquiggles(owner,c,source,w,h,time,p);return;}
  if(id==='analogueBlackSignal'){drawBlackSignal(owner,c,source,w,h,time,p);return;}
  if(id==='analogueOriginalWindow'){drawAnalogueWindow(owner,c,source,w,h,p);return;}
