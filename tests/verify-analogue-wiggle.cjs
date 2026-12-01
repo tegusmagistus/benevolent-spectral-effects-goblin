@@ -11,7 +11,7 @@ for(let i=0;i<base.length;i++)if(i%4<3)assert(base[i]>=original[i],'Overlay must
 // Require light outside the source silhouette, rather than a reconstruction grid.
 let outside=0;for(let y=0;y<240;y++)for(let x=0;x<320;x++){const i=(y*320+x)*4;if((x<110||x>210)&&base[i]+base[i+1]+base[i+2]>15)outside++;}assert(outside>50);
 for(const [key,,min,max]of spec.controls){assert.notDeepEqual(render({[key]:min}),render({[key]:key==='hue'?160:key==='seed'?2471:max}),key+' must affect pixels');report.controls[key]='Changes output';}
-const black=createCanvas(90,160);black.getContext('2d').fillRect(0,0,90,160);assert.deepEqual(render({},1,black),raw(black));
+const black=createCanvas(90,160);black.getContext('2d').fillRect(0,0,90,160);for(const traceAxis of [0,1,0,1])assert.deepEqual(render({traceAxis},1,black),raw(black),'Direction changes must not invent traces on black');
 // Aspect-ratio changes and malformed imported settings remain finite and bounded.
 for(const [w,h]of [[90,160],[160,90],[128,128]]){const c=createCanvas(w,h);c.getContext('2d').drawImage(source,0,0,w,h);assert.equal(render({reach:Infinity,seed:NaN},2,c).length,w*h*4);}
 assert(owner.wiggleBuffers.sample.width<=384&&owner.wiggleBuffers.ink.width<=1440);

@@ -19,7 +19,8 @@ function drawDistortionWiggle(owner,c,source,w,h,time,input){
  const rgba=sc.getImageData(0,0,sw,sh).data,vertical=Math.round(p.traceAxis)===1,across=vertical?sh:sw,along=vertical?sw:sh;
  // A cumulative luminance distribution per row/column places traces on the
  // source, even when it already consists of narrow analogue lines.
- const size=across*along;if(b.cdf?.length!==size){b.cdf=new Float32Array(size);b.totals=new Float32Array(along);}
+ const size=across*along;if(b.cdf?.length!==size)b.cdf=new Float32Array(size);
+ if(b.totals?.length!==along)b.totals=new Float32Array(along);
  for(let v=0;v<along;v++){
   let sum=0;for(let u=0;u<across;u++){
    const i=(vertical?u*sw+v:v*sw+u)*4;
