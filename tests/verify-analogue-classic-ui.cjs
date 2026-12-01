@@ -1,0 +1,23 @@
+const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const report={status:'RUNNING',checks:[],errors:[]};
+(async()=>{let browser;try{
+ browser=await chromium.launch({executablePath:['/usr/bin/google-chrome','/usr/bin/chromium'].find(fs.existsSync),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});page.on('pageerror',e=>report.errors.push(e.message));await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:get.call(this,t,...a)};});
+ await page.goto('http://localhost:8765/public/');await page.waitForFunction(()=>window.__VFX02_TEST__);
+ await page.getByRole('searchbox',{name:'Search all effects'}).fill('pink squiggles');await page.locator('[data-add-fx="analoguePinkSquiggles"]').click();
+ assert.equal(await page.getByRole('button',{name:'Crisp detail',exact:true}).count(),0);
+ assert.equal(await page.getByRole('combobox',{name:'Classic pattern',exact:true}).inputValue(),'0');
+ await page.setInputFiles('#mediaUpload',path.resolve('tests/motion.mp4'));await page.waitForFunction(()=>__VFX02_TEST__.getState().layers.some(l=>l.type==='video'));
+ await page.evaluate(()=>{const t=__VFX02_TEST__,s=t.getState();s.layers=s.layers.filter(l=>l.type==='video');s.effects=[];s.layers.forEach(l=>l.effects=[]);t.setScope('master');t.addEffect('analoguePinkSquiggles');s.duration=1;const a=document.querySelector('#aspectSelect');a.value='source';a.dispatchEvent(new Event('change'));t.seek(0);});
+ const pixels=()=>page.evaluate(()=>{const c=document.querySelector('#stage');__VFX02_TEST__.renderFrame(.5);return Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data)});
+ const vertical=await pixels();await page.getByRole('combobox',{name:'Classic pattern',exact:true}).selectOption('1');assert.notDeepEqual(await pixels(),vertical);
+ const saved=await page.evaluate(()=>__BSEG_DEPTH__.serialize());await page.evaluate(j=>__BSEG_DEPTH__.restoreJSON(j),saved);assert.equal(await page.getByRole('combobox',{name:'Classic pattern',exact:true}).inputValue(),'1');
+ await page.locator('#resetSelectedEffect').click();assert.equal(await page.getByRole('combobox',{name:'Classic pattern',exact:true}).inputValue(),'0');
+ const settings=await page.evaluate(()=>structuredClone(__VFX02_TEST__.getState().effects[0]));await page.evaluate(()=>__VFX02_TEST__.addEffect('analogueBlackSignal'));assert.deepEqual(await page.evaluate(()=>structuredClone(__VFX02_TEST__.getState().effects[0])),settings);await page.locator('#undoButton').click();assert.equal(await page.evaluate(()=>__VFX02_TEST__.getState().effects.length),1);
+ await page.locator('#playButton').click();await page.waitForFunction(()=>__VFX02_TEST__.getState().time>.15);await page.locator('#playButton').click();
+ await page.screenshot({path:'depth-results/pink-squiggles-editor.png'});
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:'depth-results/pink-squiggles-phone.png'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.setViewportSize({width:1440,height:900});
+ const download=page.waitForEvent('download',{timeout:45000});await page.locator('#recordVideo').click();await(await download).saveAs('depth-results/pink-squiggles-export.webm');execFileSync('ffmpeg',['-v','error','-i','depth-results/pink-squiggles-export.webm','-f','null','-']);
+ const pcm=execFileSync('ffmpeg',['-v','error','-i','depth-results/pink-squiggles-export.webm','-vn','-ac','1','-ar','8000','-f','f32le','pipe:1']);let peak=0;for(let i=0;i+4<=pcm.length;i+=4)peak=Math.max(peak,Math.abs(pcm.readFloatLE(i)));assert(peak>.02);report.audioPeak=peak;
+ report.checks.push('Searchable Pink Squiggles; original pattern dropdown changes pixels; no flattening shortcut; save/restore/reset; adding Black Signal leaves existing settings intact; undo; moving video playback; phone layout; decodable export with audible source audio');assert.deepEqual(report.errors,[]);report.status='PASS';
+ }catch(e){report.status='FAIL';report.failure=e.stack;process.exitCode=1;}finally{fs.writeFileSync('depth-results/classic-ui.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));await browser?.close();}})();

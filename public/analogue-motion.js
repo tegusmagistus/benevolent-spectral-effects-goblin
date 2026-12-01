@@ -42,7 +42,7 @@ function drawAnalogueGlyphs(c,w,h,time,p){
  }c.restore();
 }
 function analogueParameterControl(fx,c){
- const [key,label,min,max,step,value]=c,options=key==='look'?['Rose dust / pink','Neon violet / magenta','Icy RGB / blue']:key==='orientation'?['Vertical lines','Horizontal lines']:key==='style'?['Circuit sigils','Instruments / reticles','Mixed symbols']:null;
+ const [key,label,min,max,step,value]=c,options=key==='pattern'?['Vertical pink squiggles','Crossed pink wirefield']:key==='look'?['Rose dust / pink','Neon violet / magenta','Icy RGB / blue']:key==='orientation'?['Vertical lines','Horizontal lines']:key==='style'?['Circuit sigils','Instruments / reticles','Mixed symbols']:null;
  if(options)return `<div class="controlrow"><label for="analogue-${key}">${label}</label></div><select id="analogue-${key}" aria-label="${label}" data-effect-prop="${key}">${options.map((name,i)=>`<option value="${i}" ${Number(fx[key]??value)===i?'selected':''}>${name}</option>`).join('')}</select>`;
  return rangeControl(label,key,fx[key]??value,min,max,step,'',false,'effect');
 }
