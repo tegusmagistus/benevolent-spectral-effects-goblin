@@ -1,0 +1,50 @@
+name: Verify MP4 duration and export recovery
+on:
+  push:
+    branches: [fix/export-duration]
+permissions:
+  contents: read
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build twice and test timing logic
+        run: |
+          node prepare-site.mjs
+          node deep-build.mjs
+          node tests/verify-layer-timing.cjs
+      - name: Install test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright-core@1.56.1 @napi-rs/canvas@0.1.80
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+      - name: Generate moving videos with distinct audio
+        run: |
+          ffmpeg -v error -f lavfi -i testsrc2=size=320x180:rate=24 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 4 -c:v libx264 -pix_fmt yuv420p -c:a aac -y tests/trim-a.mp4
+          ffmpeg -v error -f lavfi -i color=blue:size=320x180:rate=24 -f lavfi -i sine=frequency=880:sample_rate=44100 -t 4 -c:v libx264 -pix_fmt yuv420p -c:a aac -y tests/trim-b.mp4
+          ffmpeg -v error -i tests/trim-a.mp4 -t 2 -c copy tests/motion.mp4
+      - name: Reproduce and repair short fragment headers
+        run: |
+          ffmpeg -v error -f lavfi -i testsrc2=size=320x180:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 12 -c:v libx264 -profile:v baseline -bf 0 -g 24 -pix_fmt yuv420p -c:a aac -movflags frag_keyframe+empty_moov+default_base_moof -y tests/fragmented.mp4
+          node tests/verify-mp4-finalisation.mjs
+      - name: Browser layer editing and export checks
+        run: |
+          python3 -m http.server 8765 &
+          curl --retry 4 --retry-connrefused --fail http://localhost:8765/public/ -o /dev/null
+          node tests/verify-export-duration.cjs
+          node tests/verify-layer-editing.cjs
+      - name: Existing effects and media recovery regressions
+        run: |
+          node tests/verify-analogue-classic.cjs
+          node tests/verify-analogue-wiggle-ui.cjs
+          node tests/verify-reliability.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: export-duration-verification
+          path: depth-results/
+          retention-days: 14

@@ -19,7 +19,21 @@ async function startRecord(){
   if(!rec)throw Error('No supported video export format is available in this browser.');job.rec=rec;
   const chunks=[],mime=rec.mimeType,ext=mime.includes('mp4')?'mp4':'webm';
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-  job.finish=()=>{if(job.finished)return;job.finished=true;const blob=new Blob(chunks,{type:mime});cleanup();if(job.failure)notify(`Export failed: ${job.failure}`);else if(job.cancelled)notify('Export cancelled. No partial file was downloaded.');else if(blob.size){download(blob,`${safeName()}.${ext}`);notify(`${ext.toUpperCase()} exported with the audio mix.`);}else notify('Export failed: no frames were recorded.');};
+  job.finish=async()=>{
+   if(job.finished)return;job.finished=true;state.playing=false;pauseMedia();job.stream?.getTracks().forEach(t=>t.stop());
+   button.disabled=true;button.textContent='Finalising…';
+   try{
+    if(job.failure)throw Error(job.failure);
+    if(job.cancelled){notify('Export cancelled. No partial file was downloaded.');return;}
+    let blob=new Blob(chunks,{type:mime});if(!blob.size)throw Error('No frames were recorded.');
+    // Fragment headers from some mobile encoders describe only the first chunk.
+    // Build complete duration/sample/seek tables before offering the download.
+    if(ext==='mp4')blob=await(await import('./export-mp4.mjs')).finaliseMp4(blob);
+    if(job.failure)throw Error(job.failure);
+    download(blob,`${safeName()}.${ext}`);notify(`${ext.toUpperCase()} exported with the audio mix.`);
+   }catch(e){notify(`Export failed: ${e.message}. No incomplete file was downloaded.`);}
+   finally{cleanup();}
+  };
   rec.onerror=e=>failRecording(e.error?.message||'The browser encoder failed. Try HD resolution or a full browser.');rec.onstop=job.finish;
   rec.start(250);const playing=await togglePlay(true);if(job.finished||recording!==job)return;if(!playing||job.failure){if(rec.state!=='inactive')failRecording(job.failure||'Source playback did not start.');return;}
   button.disabled=false;button.textContent='■ Cancel export';button.classList.add('recording');notify(`Exporting ${ext.toUpperCase()} in real time. Keep this tab visible until it finishes.`);

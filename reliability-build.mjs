@@ -4,6 +4,7 @@ function region(name,a,b,file){const start=`/* ${name}_START */`,end=`/* ${name}
 region('MEDIA_PLAYBACK','function playMedia()','function download(','public/media-playback.js');
 region('MEDIA_EXPORT','async function settleVideoSeek(','function updateMeter(','public/media-export.js');
 function patch(a,b){if(h.includes(b))return;if(h.split(a).length!==2)throw Error('Reliability anchor: '+a.slice(0,80));h=h.replace(a,()=>b);}
+patch("const attachEpoch=BSEG_SESSION_EPOCH;", "const attachEpoch=BSEG_SESSION_EPOCH;\n // Repair recorder fragments before the browser trusts a stale short duration.\n if(layer.type==='video'){const signature=new Uint8Array(await blob.slice(4,8).arrayBuffer());if(String.fromCharCode(...signature)==='ftyp'){try{blob=await(await import('./export-mp4.mjs')).finaliseMp4(blob);}catch(e){console.warn('Source MP4 left unchanged:',e.message);}}}");
 h=h.replace("await waitForVideoData(element,{label:layer.name});\n   if(!element.videoWidth", "if(!element.videoWidth");
 patch("if(!element.videoWidth||!element.videoHeight", "if(element.readyState<2)element.play().catch(()=>{});await waitForVideoData(element,{label:layer.name});element.pause();\n   if(!element.videoWidth||!element.videoHeight");
 if(!h.includes('advanceClipClock(dt);'))patch("state.time=(clock&&!clock.paused&&!clock.ended)?clock.currentTime:state.time+dt", "state.time=clock&&!clock.ended?(clock.paused||clock.readyState<2?state.time:clock.currentTime):state.time+dt");
