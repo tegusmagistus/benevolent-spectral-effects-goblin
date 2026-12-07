@@ -36,6 +36,11 @@ const report={status:'RUNNING',checks:[],errors:[]};
   assert(energy(.2,440)>energy(.2,880)*4);assert(energy(.9,880)>.005);assert(energy(2.2,880)>energy(2.2,440)*4);report.checks.push('Export audio enters and exits with each trimmed video');
   await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:/Layers/}).click();await page.screenshot({path:'depth-results/layer-editing-mobile.png'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await page.getByRole('slider',{name:'Opacity of trim-b',exact:true}).isVisible());
  }
+ // Playback crosses an empty interval and resumes a later clip at its source-in.
+ await page.evaluate(ids=>{const t=__VFX02_TEST__,s=t.getState();s.layers.find(l=>l.id===ids[1]).clipStart=3;s.duration=5;t.seek(0);},ids);
+ await page.locator('#playButton').click();await page.waitForFunction(()=>__VFX02_TEST__.getState().time>3.3,{},{timeout:15000});await page.locator('#playButton').click();
+ const mapped=await page.evaluate(id=>{const t=__VFX02_TEST__;return[t.getState().time,t.getMedia(id).currentTime]},ids[1]);assert(Math.abs(mapped[1]-(mapped[0]-2))<.2);
+ report.checks.push('Playback crosses a gap and resumes the next trimmed source');
  report.checks.push((fallback?'Canvas':'WebGL')+': source offsets, timing visibility, opacity pixel blending, drag/keyboard trims, undo/redo, serialization, playback');await page.close();
  }
  assert.deepEqual(report.errors,[]);report.status='PASS';

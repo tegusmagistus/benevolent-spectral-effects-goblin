@@ -10,3 +10,4 @@
 body.pro-console .layer-lane{height:auto!important;row-gap:3px!important}
 body.pro-console .timelinehead{position:sticky;top:0;z-index:6;background:#111525}
 @media(min-width:1001px) and (min-height:700px){html body.pro-console .workspace{grid-template-rows:minmax(0,1fr) 190px!important}}
+@media(min-width:1001px) and (min-height:850px){html body.pro-console .workspace{grid-template-rows:minmax(0,1fr) 220px!important}}
