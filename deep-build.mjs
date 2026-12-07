@@ -27,3 +27,4 @@ await import('./session-build.mjs');
 
 await import('./analogue-build.mjs');
 await import('./reliability-build.mjs');
+await import('./layer-edit-build.mjs');

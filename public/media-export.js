@@ -11,8 +11,8 @@ async function startRecord(){
  const button=$('recordVideo'),job={rec:null,stream:null,stopping:false,failure:'',cancelled:false,finished:false};recording=job;button.disabled=true;button.textContent='Preparing…';
  const cleanup=()=>{job.stream?.getTracks().forEach(t=>t.stop());if(recording===job)recording=null;button.disabled=false;button.textContent='↓ Export video';button.classList.remove('recording');togglePlay(false);updateTransport();};
  try{
-  togglePlay(false);await audio.init();if(audio.ctx?.state!=='running')throw Error('Audio is blocked. Tap Play once, then Export video again.');syncVideoAudio();
-  await Promise.all(activeVideoSources().map(async({layer,element})=>{try{await settleVideoSeek(element,0);}catch(e){throw Error(`${layer.name}: ${e.message}`);}}));
+  togglePlay(false);await audio.init();if(audio.ctx?.state!=='running')throw Error('Audio is blocked. Tap Play once, then Export video again.');state.time=0;audio.seek(0);syncVideoAudio();
+  await Promise.all(activeVideoSources().map(async({layer,element})=>{try{await settleVideoSeek(element,clipSourceTime(layer,0,state.duration));}catch(e){throw Error(`${layer.name}: ${e.message}`);}}));
   if(job.failure)throw Error(job.failure);resetFrameMemory();state.time=0;render(0,audio.bands());
   job.stream=stage.captureStream(30);const at=audio.outputTrack();if(at)job.stream.addTrack(at.clone());
   let rec;for(const mime of candidates){if(!MediaRecorder.isTypeSupported(mime))continue;try{rec=new MediaRecorder(job.stream,{mimeType:mime,videoBitsPerSecond:7000000,audioBitsPerSecond:160000});break;}catch(e){console.warn('Recorder type rejected',mime,e);}}
