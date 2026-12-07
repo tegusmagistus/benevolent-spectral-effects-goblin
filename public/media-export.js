@@ -29,6 +29,7 @@ async function startRecord(){
     // Fragment headers from some mobile encoders describe only the first chunk.
     // Build complete duration/sample/seek tables before offering the download.
     if(ext==='mp4')blob=await(await import('./export-mp4.mjs')).finaliseMp4(blob);
+    else blob=await(await import('./export-webm.mjs')).finaliseWebm(blob);
     if(job.failure)throw Error(job.failure);
     download(blob,`${safeName()}.${ext}`);notify(`${ext.toUpperCase()} exported with the audio mix.`);
    }catch(e){notify(`Export failed: ${e.message}. No incomplete file was downloaded.`);}

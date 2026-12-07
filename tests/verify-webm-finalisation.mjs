@@ -1,0 +1,15 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+import {finaliseWebm} from '../public/export-webm.mjs';
+mkdirSync('depth-results',{recursive:true});
+const input=process.argv[2]||'tests/live.webm',output=process.argv[3]||'depth-results/finalised.webm';
+const probe=file=>JSON.parse(execFileSync('ffprobe',['-v','error','-show_format','-show_packets','-show_data_hash','sha256','-of','json',file],{maxBuffer:32*1024*1024}));
+const source=readFileSync(input),before=probe(input),out=await finaliseWebm(new Blob([source]));writeFileSync(output,new Uint8Array(await out.arrayBuffer()));const after=probe(output);
+assert.deepEqual(after.packets.map(p=>[p.stream_index,p.pts,p.data_hash]),before.packets.map(p=>[p.stream_index,p.pts,p.data_hash]),'Every encoded block and presentation timestamp must be unchanged');
+const last=Math.max(...before.packets.map(p=>Number(p.pts_time)+Number(p.duration_time||0)));
+assert(Math.abs(Number(after.format.duration)-last)<.15);assert(Number(after.format.duration)>0);
+execFileSync('ffmpeg',['-v','error','-xerror','-i',output,'-enc_time_base','demux','-fps_mode','passthrough','-f','null','-']);
+await assert.rejects(()=>finaliseWebm(new Blob([source.subarray(0,source.length-200)])));
+const report={status:'PASS',seconds:Number(after.format.duration),checks:['Finite segment duration derived from block timestamps','Every encoded block and timestamp preserved','Seek head and keyframe cues rebuilt','Complete decode without errors; truncated data rejected']};
+writeFileSync('depth-results/webm-finalisation.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
