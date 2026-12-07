@@ -168,7 +168,7 @@ export async function finaliseMp4(blob) {
       const stbl = box('stbl', raw(b, t.stsd), stts, table('stsc', [[1, 1, 1]]), stsz, co64, stss, ...ctts);
       const rebuild = (parent, replacements) => box(parent.type, ...within(b, parent).map(c => replacements[c.type] || raw(b, c)));
       const minf = required(within(b, t.mdia), 'minf');
-      const mdia = rebuild(t.mdia, {mdhd: durationBox(b, t.mdhd, 'mdhd', t.presentation), minf: rebuild(minf, {stbl})});
+      const mdia = rebuild(t.mdia, {mdhd: durationBox(b, t.mdhd, 'mdhd', t.duration), minf: rebuild(minf, {stbl})});
       const edit = t.delay ? [box('edts', full('elst', 0, words(2, t.delay, 0xffffffff, 0x10000, t.movieDuration - t.delay, 0, 0x10000)))] : [];
       return box('trak', ...within(b, item).map(c => c.type === 'tkhd' ? durationBox(b, c, 'tkhd', t.movieDuration) : c.type === 'mdia' ? mdia : raw(b, c)), ...edit);
     });

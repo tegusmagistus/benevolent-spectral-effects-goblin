@@ -29,7 +29,7 @@ for(let i=0;i<original.streams.length;i++){
  assert.deepEqual(after.map(p=>p.data_hash),before.map(p=>p.data_hash),'All encoded video/audio samples must be unchanged');
  assert.deepEqual(after.map(p=>p.pts),before.map(p=>p.pts),'Presentation timestamps must be unchanged');
  assert(Math.abs(metadata.tracks[i].mediaSeconds-Number(result.streams[i].duration))<.01);
- assert(Math.abs(metadata.tracks[i].trackSeconds-Number(result.streams[i].duration))<.01);
+ assert(Math.abs(metadata.tracks[i].trackSeconds-(Number(result.streams[i].duration)+Number(result.streams[i].start_time||0)))<.01);
  for(let j=1;j<after.length;j++)assert(Number(after[j].dts)>Number(after[j-1].dts));
 }
 // Preserve the demuxer's time base when decoding variable-frame-rate recordings.
