@@ -12,13 +12,13 @@ const report={status:'RUNNING',checks:[],errors:[]};
  const set=async(label,v)=>{await page.getByRole('spinbutton',{name:label,exact:true}).fill(String(v));await page.getByRole('spinbutton',{name:label,exact:true}).press('Tab');};
  await set('Source in seconds',1);await set('Source out seconds',3);await set('Timeline start seconds',.5);
  assert.deepEqual(await page.evaluate(id=>{const l=__VFX02_TEST__.getState().layers.find(l=>l.id===id);return[l.trimIn,l.trimOut,l.clipStart]},ids[1]),[1,3,.5]);
- const opacity=page.getByRole('slider',{name:'Opacity of trim-b',exact:true});await opacity.fill('50');assert.equal(await page.evaluate(id=>__VFX02_TEST__.getState().layers.find(l=>l.id===id).opacity,ids[1]),.5);
+ const opacity=page.getByRole('slider',{name:'Opacity of trim-b',exact:true});const setOpacity=async value=>{await opacity.focus();await opacity.press('Home');for(let i=0;i<Number(value);i++)await opacity.press('ArrowRight');};await setOpacity(50);assert.equal(await page.evaluate(id=>__VFX02_TEST__.getState().layers.find(l=>l.id===id).opacity,ids[1]),.5);
  await page.evaluate(()=>__VFX02_TEST__.seek(1));await page.waitForFunction(()=>__VFX02_TEST__.getState().layers.filter(l=>l.type==='video').every(l=>!__VFX02_TEST__.getMediaElement(l.id).seeking));
  assert(Math.abs(await page.evaluate(id=>__VFX02_TEST__.getMedia(id).currentTime,ids[1])-1.5)<.05);
  const pixel=async(t)=>page.evaluate(t=>{__VFX02_TEST__.renderFrame(t);const c=document.querySelector('#stage'),x=c.getContext('2d');if(x)return [...x.getImageData(160,90,1,1).data];const gl=c.getContext('webgl2'),p=new Uint8Array(4);gl.readPixels(160,90,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return [...p]},t);
- const half=await pixel(1);await opacity.fill('0');const base=await pixel(1);await opacity.fill('100');const blue=await pixel(1);assert.notDeepEqual(base,blue);for(let c=0;c<3;c++)assert(Math.abs(half[c]-(base[c]+blue[c])/2)<4);
+ const half=await pixel(1);await setOpacity(0);const base=await pixel(1);await setOpacity(100);const blue=await pixel(1);assert.notDeepEqual(base,blue);for(let c=0;c<3;c++)assert(Math.abs(half[c]-(base[c]+blue[c])/2)<4);
  // Outside the kept interval the top layer contributes no pixels.
- assert.deepEqual(await pixel(.25),base);assert.deepEqual(await pixel(2.6),base);await opacity.fill('50');
+ assert.deepEqual(await pixel(.25),base);assert.deepEqual(await pixel(2.6),base);await setOpacity(50);
  await page.getByRole('button',{name:'Trim end of trim-b',exact:true}).press('ArrowLeft');assert(Math.abs(await page.evaluate(id=>__VFX02_TEST__.getState().layers.find(l=>l.id===id).trimOut,ids[1])-2.9)<1e-6);
  await page.locator('#undoButton').click();assert.equal(await page.evaluate(id=>__VFX02_TEST__.getState().layers.find(l=>l.id===id).trimOut,ids[1]),3);
  await page.locator('#redoButton').click();assert(Math.abs(await page.evaluate(id=>__VFX02_TEST__.getState().layers.find(l=>l.id===id).trimOut,ids[1])-2.9)<1e-6);
