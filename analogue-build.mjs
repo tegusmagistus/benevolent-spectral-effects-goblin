@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 const file='public/index.html';let h=readFileSync(file,'utf8');
 const start='/* ANALOGUE_SIGNALS_START */',end='/* ANALOGUE_SIGNALS_END */';
 if(h.includes(start)){const a=h.indexOf(start),b=h.indexOf(end,a);if(b<0)throw Error('Unclosed analogue module');h=h.slice(0,a)+h.slice(b+end.length);}
-function patch(a,b){if(h.includes(b))return;if(a==='<div class="ritual-mini"><div class="ritual-caption">'&&h.includes('data-analogue-crisp>Crisp detail'))return;if(h.split(a).length!==2)throw Error('Analogue anchor missing or duplicated: '+a.slice(0,90));h=h.replace(a,()=>b);}
+function patch(a,b){if(h.includes(b))return;if(a==='TIBETAN-INSPIRED / MINI SETTINGS'&&h.includes('COLOUR / IMAGE SETTINGS'))return;if(a.startsWith('amount:')&&h.includes(b.replace(/ANALOGUE_IDS.includes\((id|fx.id)\)/g,'(ANALOGUE_IDS.includes($1)||COLOUR_IDS.includes($1))')))return;if(a==='<div class="ritual-mini"><div class="ritual-caption">'&&h.includes('data-analogue-crisp>Crisp detail'))return;if(h.split(a).length!==2)throw Error('Analogue anchor missing or duplicated: '+a.slice(0,90));h=h.replace(a,()=>b);}
 patch('function ritualSettings(',start+'\n'+readFileSync('public/analogue-signals.js','utf8')+'\n'+readFileSync('public/analogue-motion.js','utf8')+'\n'+readFileSync('public/analogue-black-signal.js','utf8')+'\n'+readFileSync('public/analogue-classic.js','utf8')+'\n'+readFileSync('public/analogue-wiggle.js','utf8')+'\n'+end+'\nfunction ritualSettings(');
 patch("category:'Tibetan-inspired',desc:d.subtitle","category:d.category||'Tibetan-inspired',desc:d.subtitle");
 patch("const CATEGORIES = ['All',","const CATEGORIES = ['All','Analogue',");
