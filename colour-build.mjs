@@ -7,7 +7,7 @@ patch('function ritualSettings(',start+'\n'+readFileSync('public/colour-controls
 patch("const CATEGORIES = ['All','Analogue',","const CATEGORIES = ['All','Analogue','Colour',");
 patch("${def.category==='Analogue'?'ANALOGUE / SIGNAL SETTINGS':'TIBETAN-INSPIRED / MINI SETTINGS'}","${def.category==='Colour'?'COLOUR / IMAGE SETTINGS':def.category==='Analogue'?'ANALOGUE / SIGNAL SETTINGS':'TIBETAN-INSPIRED / MINI SETTINGS'}");
 patch("${def.controls.map(c=>def.category==='Analogue'?", "${def.category==='Colour'?colourParameterControls(fx):def.controls.map(c=>def.category==='Analogue'?");
-patch("if(ANALOGUE_IDS.includes(fx.id)){drawAnalogueSignal", "if(COLOUR_IDS.includes(fx.id)){drawColourAdjustment(c,w,h,fx.id,p);c.restore();oc.save();oc.globalAlpha=amount;oc.drawImage(this.fx,0,0);oc.restore();return out;}\n if(ANALOGUE_IDS.includes(fx.id)){drawAnalogueSignal");
+patch("if(ANALOGUE_IDS.includes(fx.id)){drawAnalogueSignal", "if(COLOUR_IDS.includes(fx.id)){drawColourAdjustment(c,w,h,fx.id,p);c.restore();oc.save();oc.clearRect(0,0,w,h);oc.globalAlpha=1-amount;oc.drawImage(source,0,0,w,h);oc.globalCompositeOperation='lighter';oc.globalAlpha=amount;oc.drawImage(this.fx,0,0);oc.restore();return out;}\n if(ANALOGUE_IDS.includes(fx.id)){drawAnalogueSignal");
 // New effects start at full strength; existing effect defaults are untouched.
 h=h.replaceAll("amount:ANALOGUE_IDS.includes(id)?1:","amount:(ANALOGUE_IDS.includes(id)||COLOUR_IDS.includes(id))?1:").replaceAll("amount:ANALOGUE_IDS.includes(fx.id)?1:","amount:(ANALOGUE_IDS.includes(fx.id)||COLOUR_IDS.includes(fx.id))?1:");
 const uiStart='/* COLOUR_UI_START */',uiEnd='/* COLOUR_UI_END */';
@@ -23,5 +23,6 @@ window.__BSEG_COLOUR__={ids:COLOUR_IDS};
 `;
 const moduleEnd=h.indexOf('</script>',h.indexOf('<script type="module">'));
 h=h.slice(0,moduleEnd)+'\n'+uiStart+'\n'+ui+'\n'+uiEnd+'\n'+h.slice(moduleEnd);
+h=h.replaceAll('The Analogue and Tibetan-inspired processors still work','The Colour, Analogue and Tibetan-inspired processors still work').replaceAll('Canvas mode: Analogue + Tibetan-inspired effects active','Canvas mode: Colour + Analogue + Tibetan-inspired effects active').replaceAll('Canvas mode: Analogue and Tibetan-inspired effects work.','Canvas mode: Colour, Analogue and Tibetan-inspired effects work.');
 for(const m of h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
 writeFileSync(file,h);console.log('Full-resolution colour adjustments and black background installed.');

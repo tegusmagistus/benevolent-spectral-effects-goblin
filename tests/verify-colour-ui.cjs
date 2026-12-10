@@ -36,9 +36,9 @@ const report={status:'RUNNING',checks:[],errors:[]};
  await page.locator('#playButton').click();await page.waitForFunction(()=>__VFX02_TEST__.getState().time>.7);await page.locator('#playButton').click();
  if(fallback){
   const download=page.waitForEvent('download',{timeout:60000});await page.locator('#recordVideo').click();const output='depth-results/colour-export.webm';await(await download).saveAs(output);
-  execFileSync('ffmpeg',['-v','error','-i',output,'-f','null','-']);
+  execFileSync('ffmpeg',['-v','error','-xerror','-i',output,'-enc_time_base','demux','-fps_mode','passthrough','-f','null','-']);
   const meta=JSON.parse(execFileSync('ffprobe',['-v','error','-show_format','-show_streams','-of','json',output]));assert(Number(meta.format.duration)>=1.8);assert(meta.streams.some(s=>s.codec_type==='audio'));
-  const frame=execFileSync('ffmpeg',['-v','error','-ss','.5','-i',output,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','pipe:1']);let error=0;for(let i=0;i<frame.length;i+=3)error+=Math.abs(frame[i]-frame[i+1])+Math.abs(frame[i]-frame[i+2]);assert(error/(frame.length/3)<5,'Export must retain monochrome');report.exportDuration=meta.format.duration;
+  const frame=execFileSync('ffmpeg',['-v','error','-ss','0.5','-i',output,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','pipe:1']);let error=0;for(let i=0;i<frame.length;i+=3)error+=Math.abs(frame[i]-frame[i+1])+Math.abs(frame[i]-frame[i+2]);assert(error/(frame.length/3)<5,'Export must retain monochrome');report.exportDuration=meta.format.duration;
  }
  report.checks.push((fallback?'Canvas':'WebGL')+': live colour controls, neutral/reset/bypass, monochrome, colour key, stack order, project roundtrip, layer scope, phone layout, moving playback');await page.close();
  }

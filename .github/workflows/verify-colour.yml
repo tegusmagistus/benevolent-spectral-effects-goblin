@@ -45,6 +45,7 @@ jobs:
           node tests/verify-layer-editing.cjs
       - name: Existing effects and media recovery regressions
         run: |
+          node tests/verify-colour-composite.cjs
           node tests/verify-analogue-classic.cjs
           node tests/verify-analogue-wiggle-ui.cjs
           node tests/verify-reliability.cjs
