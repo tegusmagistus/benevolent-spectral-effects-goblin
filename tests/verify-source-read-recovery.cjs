@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const layers=[{id:'a',name:'clip',type:'video',visible:true,assetId:'asset',trimIn:2}];
+const good={duration:12,currentTime:2,error:null},bad={duration:12,currentTime:2,error:{code:2}};
+const media=new Map([['a',{element:bad,blob:{size:100}}]]);
+let attached=0,reads=0;
+const ctx={state:{duration:12,layers},media,clipSourceTime:l=>l.trimIn,waitForVideoData:async e=>{if(e.error)throw Error('PIPELINE_ERROR_READ');},attachMedia:async(l,b,p)=>{assert.equal(p,false);assert.equal(b.size,100);attached++;media.set(l.id,{element:good,blob:b});},getAsset:async()=>{reads++;return {size:100}},console};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('public/media-export.js','utf8'),ctx);
+(async()=>{const prepare=ctx.prepareExportSource;assert.equal(await prepare(layers[0],bad),good);assert.equal(attached,1);assert.equal(reads,0);assert.equal(layers[0].trimIn,2);
+assert.equal(await prepare(layers[0],good),good);assert.equal(attached,1);
+media.set('a',{element:bad});assert.equal(await prepare(layers[0],bad),good);assert.equal(reads,1);
+ctx.waitForVideoData=async()=>{throw Error('not ready')};await assert.rejects(prepare(layers[0],good),/not ready/);assert.equal(attached,2);
+ctx.waitForVideoData=async()=>{throw Error('PIPELINE_ERROR_READ')};ctx.attachMedia=async()=>{throw Error('unreadable')};await assert.rejects(prepare(layers[0],bad),/Source recovery failed/);
+console.log('Source-read recovery, healthy decoder reuse, stored fallback, trim preservation and bounded failure: PASS');})().catch(e=>{console.error(e);process.exitCode=1});

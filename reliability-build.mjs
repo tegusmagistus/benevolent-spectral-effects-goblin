@@ -5,6 +5,10 @@ region('MEDIA_PLAYBACK','function playMedia()','function download(','public/medi
 region('MEDIA_EXPORT','async function settleVideoSeek(','function updateMeter(','public/media-export.js');
 function patch(a,b){if(h.includes(b))return;if(h.split(a).length!==2)throw Error('Reliability anchor: '+a.slice(0,80));h=h.replace(a,()=>b);}
 patch("const attachEpoch=BSEG_SESSION_EPOCH;", "const attachEpoch=BSEG_SESSION_EPOCH;\n // Repair recorder fragments before the browser trusts a stale short duration.\n if(layer.type==='video'){const signature=new Uint8Array(await blob.slice(4,8).arrayBuffer());if(String.fromCharCode(...signature)==='ftyp'){try{blob=await(await import('./export-mp4.mjs')).finaliseMp4(blob);}catch(e){console.warn('Source MP4 left unchanged:',e.message);}}}");
+// Keep short picker-backed videos independent of the Android content provider.
+patch(" // Repair recorder fragments before", " if(layer.type==='video'&&blob instanceof File&&blob.size<=64*1024*1024){blob=new Blob([await blob.arrayBuffer()],{type:blob.type});}\n // Repair recorder fragments before");
+patch("const item={element,url};media.set(layer.id,item);","const item={element,url,blob};media.set(layer.id,item);");
+patch("old.gain?.disconnect();URL.revokeObjectURL(old.url);","old.gain?.disconnect();old.element.removeAttribute?.('src');if(old.element instanceof HTMLVideoElement)old.element.load();URL.revokeObjectURL(old.url);");
 h=h.replace("await waitForVideoData(element,{label:layer.name});\n   if(!element.videoWidth", "if(!element.videoWidth");
 patch("if(!element.videoWidth||!element.videoHeight", "if(element.readyState<2)element.play().catch(()=>{});await waitForVideoData(element,{label:layer.name});element.pause();\n   if(!element.videoWidth||!element.videoHeight");
 if(!h.includes('advanceClipClock(dt);'))patch("state.time=(clock&&!clock.paused&&!clock.ended)?clock.currentTime:state.time+dt", "state.time=clock&&!clock.ended?(clock.paused||clock.readyState<2?state.time:clock.currentTime):state.time+dt");

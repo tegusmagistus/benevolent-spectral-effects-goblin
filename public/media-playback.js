@@ -2,6 +2,7 @@
 let mediaPlayEpoch=0,mediaStarting=false,lastRenderFailure='';
 function mediaFailure(error,label='Video'){
  if(error?.name==='NotAllowedError')return `${label} playback was blocked by the browser. Tap Play to allow it; if it repeats in an in-app browser, open Goblin in Chrome or Safari.`;
+ if(error?.code===2||/PIPELINE_ERROR_READ|FFmpegDemuxer.*data source|data source error/i.test(error?.message||''))return `${label}: browser could not read the video source (source read error). Export can retry with a fresh decoder; if it persists, re-import a local H.264 MP4.`;
  if(error?.name==='NotSupportedError'||error?.code===3||error?.code===4)return `${label} cannot be decoded. Re-import an H.264 MP4 with AAC audio or a compatible WebM.`;
  return `${label}: ${error?.message||'playback failed. Re-import the source.'}`;
 }

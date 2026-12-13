@@ -1,0 +1,23 @@
+name: Verify source-read recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/media-export.js'
+      - 'public/media-playback.js'
+      - 'reliability-build.mjs'
+      - 'tests/verify-source-read-recovery.cjs'
+      - '.github/workflows/verify-source-read-recovery.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node prepare-site.mjs
+      - run: node deep-build.mjs
+      - run: node tests/verify-source-read-recovery.cjs
